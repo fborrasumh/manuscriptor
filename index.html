@@ -1151,17 +1151,24 @@ function wTabla(filas, font) {
   const fila = (f, cab) => '<w:tr>' + Array.from({length: nc}, (_, j) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${cab ? '<w:shd w:val="clear" w:color="auto" w:fill="EEF2F6"/>' : ''}</w:tcPr><w:p><w:pPr><w:spacing w:after="40"/></w:pPr>${wInline(f[j] ?? '', {s: 20, b: cab, ...(font ? {font} : {})})}</w:p></w:tc>`).join('') + '</w:tr>';
   return `<w:tbl><w:tblPr><w:tblW w:w="${w * nc}" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${'<w:gridCol w:w="' + w + '"/>'.repeat(nc)}</w:tblGrid>${filas.map((f, k) => fila(f, k === 0)).join('')}</w:tbl><w:p><w:pPr><w:spacing w:after="60"/></w:pPr></w:p>`;
 }
-/* wordDeXml(cuerpoXml, {creador, titulo, lineas, paginas}) → Blob .docx   (lineas: numeración continua; paginas: número de página en el pie) */
-async function wordDeXml(cuerpo, {creador = '', titulo = '', lineas = false, paginas = false} = {}) {
+function wImagen(id, an, al, descr = '') {
+  const e = v => Math.round(v * 9525);
+  return `<w:p><w:pPr><w:keepNext/><w:spacing w:before="200" w:after="60"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="${e(an)}" cy="${e(al)}"/><wp:docPr id="${(String(id).replace(/\D/g, '') | 0) + 100}" name="${_x(id)}" descr="${_x(descr)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="${_x(id)}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${e(an)}" cy="${e(al)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+}
+function b64ToBytes(b) { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+function pngDims(b64) { try { const v = new DataView(b64ToBytes(b64.slice(0, 48)).buffer); return [v.getUint32(16), v.getUint32(20)]; } catch { return [0, 0]; } }
+/* wordDeXml(cuerpoXml, {creador, titulo, lineas, paginas, medios}) → Blob .docx   (lineas: numeración continua; paginas: número de página en el pie) */
+async function wordDeXml(cuerpo, {creador = '', titulo = '', lineas = false, paginas = false, medios = []} = {}) {   // medios: [{nombre:'image1.png', bytes}] referenciados con wImagen('rIdImg1', …)
+  const mediaFiles = Object.fromEntries(medios.map(m => ['word/media/' + m.nombre, m.bytes]));
   const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
   const hs = [[1, 32, '0F2237'], [2, 26, '0F2237'], [3, 23, '33475B']].map(([n, s, col]) => `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="${n === 1 ? 280 : 200}" w:after="100"/><w:outlineLvl w:val="${n - 1}"/></w:pPr><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:b/><w:color w:val="${col}"/><w:sz w:val="${s}"/><w:szCs w:val="${s}"/></w:rPr></w:style>`).join('');
   const lang = typeof LANG === 'string' ? ({es: 'es-ES', ca: 'ca-ES', eu: 'eu-ES', gl: 'gl-ES', en: 'en-GB', pt: 'pt-PT'}[LANG] || 'es-ES') : 'es-ES';
   const ahora = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-  return new Blob([await zipBytes({
-    '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' + (paginas ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : '') + '</Types>',
+  return new Blob([await zipBytes({...mediaFiles,
+    '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' + (paginas ? '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' : '') + '</Types>',
     '_rels/.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>',
     'docProps/core.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${_x(titulo)}</dc:title><dc:creator>${_x(creador)}</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${ahora}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${ahora}</dcterms:modified></cp:coreProperties>`,
-    'word/_rels/document.xml.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' + (paginas ? '<Relationship Id="rIdPie" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>' : '') + '</Relationships>',
+    'word/_rels/document.xml.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' + medios.map((m, k) => `<Relationship Id="rIdImg${k + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${m.nombre}"/>`).join('') + (paginas ? '<Relationship Id="rIdPie" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>' : '') + '</Relationships>',
     'word/styles.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="${lang}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="110" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${hs}</w:styles>`,
     'word/document.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>${cuerpo}<w:sectPr>${paginas ? '<w:footerReference w:type="default" r:id="rIdPie"/>' : ''}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1418" w:right="1418" w:bottom="1418" w:left="1418" w:header="709" w:footer="709" w:gutter="0"/>${lineas ? '<w:lnNumType w:countBy="1" w:restart="continuous"/>' : ''}</w:sectPr></w:body></w:document>`,
     ...(paginas ? {'word/footer1.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${W}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:fldSimple w:instr=" PAGE "><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="20"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>`} : {})
@@ -2531,9 +2538,11 @@ const PROMPT_REVISION = S => `Eres un revisor exigente pero constructivo de una 
 function ensambla(S, o = {}) {
   const lang = S.proj.idiomaArt, H = HEAD[lang], orden = ['abs', ...SEC_CUERPO], ctx = ctxCitas(S, orden.map(i => S.sec[i].texto || ''));
   const secs = orden.filter(i => (S.sec[i].texto || '').trim()).map(i => ({id: i, titulo: H[i], texto: S.sec[i].texto.trim(), render: renderCitas(S.sec[i].texto.trim(), ctx)}));
-  const refs = ctx.orden.map(id => ctx.por.get(id)), tabla = S.sec.res.tabla ? (() => { const tb = S.mat.tablas.find(x => x.id === S.sec.res.tabla); return tb ? {...tablaDescriptiva(tb, lang, ETQ_TABLA[lang]), titulo: `${H.tabla} 1. ${ETQ_TABLA[lang].titulo}`} : null; })() : null;
+  const refs = ctx.orden.map(id => ctx.por.get(id)), imp = S.sec.res.imp || {}, tabla = (imp.tablas || []).length ? null : S.sec.res.tabla ? (() => { const tb = S.mat.tablas.find(x => x.id === S.sec.res.tabla); return tb ? {...tablaDescriptiva(tb, lang, ETQ_TABLA[lang]), titulo: `${H.tabla} 1. ${ETQ_TABLA[lang].titulo}`} : null; })() : null;
   const decl = o.decl ? declaracionIA(S, lang) : '';
-  return {titulo: (S.sec.tit.texto || S.proj.titulo || '').trim(), kw: (S.sec.tit.kw || '').trim(), secs, refs, tabla, decl, ctx, lang, H, estilo: S.proj.estilo, refTxt: refs.map(r => formatRef(r, S.proj.estilo))};
+  const tablas = (imp.tablas || []).length ? imp.tablas.map(y => ({titulo: `${H.tabla} ${y.numero}. ${y.titulo}`, cab: y.filas[0], filas: y.filas.slice(1).map(r => y.filas[0].map((_, k) => r[k] ?? '')), nota: y.nota})) : tabla ? [tabla] : [];
+  const figs = (imp.figuras || []).map(y => ({titulo: `${H.fig} ${y.numero}. ${y.leyenda}`, png: y.png}));
+  return {titulo: (S.sec.tit.texto || S.proj.titulo || '').trim(), kw: (S.sec.tit.kw || '').trim(), secs, refs, tablas, figs, decl, ctx, lang, H, estilo: S.proj.estilo, refTxt: refs.map(r => formatRef(r, S.proj.estilo))};
 }
 const ETQ_TABLA = {
   es: {variable: 'Variable', total: 'Total', mediaDE: 'media (DE)', nPct: 'n (%)', titulo: 'Características por grupo.'},
@@ -2551,7 +2560,7 @@ function declaracionIA(S, lang) {
 const tablaMd = tb => `| ${tb.cab.join(' | ')} |\n|${tb.cab.map(() => '---').join('|')}|\n` + tb.filas.map(r => `| ${r.map(x => String(x).replace(/\|/g, '\\|')).join(' | ')} |`).join('\n');
 function mdDe(m) {
   const L = []; if (m.titulo) L.push(`# ${m.titulo}`); if (m.kw) L.push(`**${m.H.kw}:** ${m.kw}`);
-  m.secs.forEach(s => { L.push(`## ${s.titulo}`, s.render); if (s.id === 'res' && m.tabla) L.push(`**${m.tabla.titulo}**`, tablaMd(m.tabla)); });
+  m.secs.forEach(s => { L.push(`## ${s.titulo}`, s.render); if (s.id === 'res') { m.tablas.forEach(tb => L.push(`**${tb.titulo}**`, tablaMd(tb), ...(tb.nota ? [`*${tb.nota}*`] : []))); m.figs.forEach((f, k) => L.push(`**${f.titulo}**${f.png ? ` (figura${k + 1}.png)` : ''}`)); } });
   if (m.refs.length) L.push(`## ${m.H.refs}`, ...m.refTxt.map((r, i) => ESTILOS_NUM.includes(m.estilo) ? `${m.estilo === 'ieee' ? `[${i + 1}]` : `${i + 1}.`} ${r}` : r));
   if (m.decl) L.push(`## ${m.H.ia}`, m.decl);
   return L.join('\n\n') + '\n';
@@ -2561,8 +2570,8 @@ const texEsc = s => String(s).replace(/\\/g, '\\textbackslash{}').replace(/([&%$
 function texDe(m) {
   const num = ESTILOS_NUM.includes(m.estilo), cmd = num ? 'cite' : 'citep', claves = {}; bibDe(m.refs); m.refs.forEach(r => claves[r.id] = r._bib);
   const tex = x => texEsc(x.replace(RX_CITAS, c => `\u0001${idsDe(c).map(i => claves[i] || 'missing').join(',')}\u0002`)).replace(/\u0001([^\u0002]*)\u0002/g, (_, k) => `\\${cmd}{${k}}`);
-  const L = [`\\documentclass[12pt]{article}`, `\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[${num ? 'numbers,sort&compress' : 'authoryear'}]{natbib}\n\\usepackage{booktabs}`, `\\title{${texEsc(m.titulo)}}\n\\date{}`, `\\begin{document}\n\\maketitle`];
-  m.secs.forEach(s => { if (s.id === 'abs') L.push(`\\begin{abstract}\n${tex(s.texto)}\n\\end{abstract}`); else { L.push(`\\section{${texEsc(s.titulo)}}\n${tex(s.texto)}`); if (s.id === 'res' && m.tabla) L.push(`\\begin{table}[h]\n\\centering\\caption{${texEsc(m.tabla.titulo.replace(/^[^.]*\.\s*/, ''))}}\n\\begin{tabular}{l${'c'.repeat(m.tabla.cab.length - 1)}}\\toprule\n${m.tabla.cab.map(texEsc).join(' & ')} \\\\ \\midrule\n${m.tabla.filas.map(r => r.map(texEsc).join(' & ') + ' \\\\').join('\n')}\n\\bottomrule\\end{tabular}\n\\end{table}`); } });
+  const L = [`\\documentclass[12pt]{article}`, `\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[${num ? 'numbers,sort&compress' : 'authoryear'}]{natbib}\n\\usepackage{booktabs}\n\\usepackage{graphicx}`, `\\title{${texEsc(m.titulo)}}\n\\date{}`, `\\begin{document}\n\\maketitle`];
+  m.secs.forEach(s => { if (s.id === 'abs') L.push(`\\begin{abstract}\n${tex(s.texto)}\n\\end{abstract}`); else { L.push(`\\section{${texEsc(s.titulo)}}\n${tex(s.texto)}`); if (s.id === 'res') { m.tablas.forEach(tb => L.push(`\\begin{table}[h]\n\\centering\\caption{${texEsc(tb.titulo.replace(/^[^.]*\.\s*/, ''))}}\n\\begin{tabular}{l${'c'.repeat(tb.cab.length - 1)}}\\toprule\n${tb.cab.map(texEsc).join(' & ')} \\\\ \\midrule\n${tb.filas.map(r => r.map(texEsc).join(' & ') + ' \\\\').join('\n')}\n\\bottomrule\\end{tabular}\n\\end{table}`)); m.figs.forEach((f, k) => L.push(f.png ? `\\begin{figure}[h]\n\\centering\\includegraphics[width=\\linewidth]{figura${k + 1}.png}\n\\caption{${texEsc(f.titulo.replace(/^[^.]*\.\s*/, ''))}}\n\\end{figure}` : `% ${texEsc(f.titulo)}`)); } } });
   if (m.kw) L.push(`\\noindent\\textbf{${texEsc(m.H.kw)}:} ${texEsc(m.kw)}`);
   if (m.decl) L.push(`\\section*{${texEsc(m.H.ia)}}\n${texEsc(m.decl)}`);
   if (m.refs.length) L.push(`\\bibliographystyle{${{vancouver: 'unsrtnat', ieee: 'unsrtnat', apa: 'apalike', chicago: 'plainnat'}[m.estilo] || 'plainnat'}}\n\\bibliography{referencias}`);
@@ -2860,6 +2869,8 @@ function importaNarrativia(j) {
   if ((sec.texto || '').trim() && sec.texto.trim() !== texto && !confirm(t('Esto sustituirá el texto actual de: {0}. ¿Continuar?', t(SEC_NOM.res)))) return '';
   if ((sec.texto || '').trim()) sec.prev = sec.texto;
   sec.texto = texto; sec.modo = 'propio'; sec.ia = '';
+  /* tablas y figuras de NarrativIA: van al Word, al Markdown, al LaTeX y a la vista previa detrás de Resultados */
+  sec.imp = {tablas: (j.tablas || []).filter(y => (y.filas || []).length > 1).map(y => ({numero: y.numero, titulo: y.titulo || '', nota: y.nota || '', filas: y.filas.map(r => r.map(c => String(c ?? '')))})), figuras: (j.figuras || []).map(y => ({numero: y.numero, leyenda: y.leyenda || '', png: y.png || ''}))};
   /* hallazgos, frases y tablas como documento de material: sus cifras entran en el registro que comprueba el texto */
   const H = (j.hallazgos || []).filter(h => h.soporte !== 'no').map(h => `${h.id}. ${h.descripcion}${h.estadistico ? ' · ' + h.estadistico + (h.valor ? ' = ' + h.valor : '') : ''}${(h.valores || []).length ? ' · ' + h.valores.join('; ') : ''}`);
   const T = (j.tablas || []).map(y => `Tabla ${y.numero}. ${y.titulo || ''}\n` + (y.filas || []).map(r => r.join('\t')).join('\n'));
@@ -3080,7 +3091,7 @@ $('btnRev').onclick = async () => {
 let declTocada = false;
 const manus = () => ensambla(S, {decl: S.uso.length > 0 && $('eDecl').checked});
 function previewHTML(m) {
-  const sec = m.secs.map(s => `<h4>${esc(s.titulo)}</h4>${md(s.render)}${s.id === 'res' && m.tabla ? `<p><b>${esc(m.tabla.titulo)}</b></p>${tablaHTML(m.tabla)}` : ''}`).join('');
+  const sec = m.secs.map(s => `<h4>${esc(s.titulo)}</h4>${md(s.render)}${s.id === 'res' ? m.tablas.map(tb => `<p><b>${esc(tb.titulo)}</b></p>${tablaHTML(tb)}${tb.nota ? `<p class="help"><i>${esc(tb.nota)}</i></p>` : ''}`).join('') + m.figs.map(f => `${f.png ? `<img src="data:image/png;base64,${f.png}" alt="" style="max-width:100%;margin-top:10px">` : ''}<p><b>${esc(f.titulo)}</b></p>`).join('') : ''}`).join('');
   const refs = m.refs.length ? `<h4>${esc(m.H.refs)}</h4><${ESTILOS_NUM.includes(m.estilo) ? 'ol' : 'ul'}>${m.refTxt.map(r => `<li>${mdIn(r)}</li>`).join('')}</${ESTILOS_NUM.includes(m.estilo) ? 'ol' : 'ul'}>` : '';
   return `${m.titulo ? `<h3 class="fa-ptit">${esc(m.titulo)}</h3>` : ''}${m.kw ? `<p><b>${esc(m.H.kw)}:</b> ${esc(m.kw)}</p>` : ''}${sec || `<p class="empty">${esc(t('Aún no hay texto que exportar.'))}</p>`}${refs}${m.decl ? `<h4>${esc(m.H.ia)}</h4><p>${esc(m.decl)}</p>` : ''}`;
 }
@@ -3099,6 +3110,7 @@ async function wordManuscrito(m, o) {
   const F = 'Times New Roman', line = o.doble ? 480 : 276;
   const runs = (tx, op = {}) => String(tx).split(/(\*\*[^*]+\*\*|\*[^*\n]+\*)/).filter(Boolean).map(p => { const b = {font: F, s: op.size || 24, col: op.color}; return p.startsWith('**') && p.length > 4 ? wRun({...b, text: p.slice(2, -2), b: true}) : p.startsWith('*') && p.length > 2 ? wRun({...b, text: p.slice(1, -1), i: true, b: op.bold}) : wRun({...b, text: p, b: op.bold}); }).join('');
   const P = (tx, op = {}) => `<w:p><w:pPr>${op.h ? '<w:pStyle w:val="Heading1"/>' : ''}${op.keep ? '<w:keepNext/>' : ''}<w:spacing w:before="${op.before ?? 0}" w:after="${op.after ?? 0}" w:line="${op.sl ?? line}" w:lineRule="auto"/>${op.ind ? `<w:ind w:left="${op.ind.left || 0}" w:hanging="${op.ind.hanging || 0}"/>` : ''}${op.al ? `<w:jc w:val="${op.al}"/>` : ''}</w:pPr>${runs(tx, op)}</w:p>`;
+  const medios = [];
   const H1 = tx => P(tx, {h: true, bold: true, size: 28, color: '000000', before: 240, after: 120, keep: true, sl: 276});
   const ch = [];
   if (m.titulo) ch.push(P(m.titulo, {al: 'center', bold: true, size: 32, after: 200, sl: 276}));
@@ -3106,11 +3118,14 @@ async function wordManuscrito(m, o) {
   for (const s of m.secs) {
     ch.push(H1(s.titulo));
     s.render.split(/\n+/).filter(x => x.trim()).forEach(l => ch.push(P(l)));
-    if (s.id === 'res' && m.tabla) ch.push(P(`**${m.tabla.titulo}**`, {before: 200, after: 80, sl: 276, keep: true}), wTabla([m.tabla.cab, ...m.tabla.filas.map(r => r.slice(0, m.tabla.cab.length))], F));
+    if (s.id === 'res') {
+      m.tablas.forEach(tb => { ch.push(P(`**${tb.titulo}**`, {before: 200, after: 80, sl: 276, keep: true}), wTabla([tb.cab, ...tb.filas.map(r => r.slice(0, tb.cab.length))], F)); if (tb.nota) ch.push(P(`*${tb.nota}*`, {size: 20, after: 120, sl: 276})); });
+      m.figs.forEach(f => { if (f.png) { const [pw, ph] = pngDims(f.png), w = Math.min(480, pw || 480), h = pw && ph ? Math.round(w * ph / pw) : Math.round(w * 0.62), n = medios.length + 1; medios.push({nombre: `image${n}.png`, bytes: b64ToBytes(f.png)}); ch.push(wImagen(`rIdImg${n}`, w, h, f.titulo)); } ch.push(P(`**${f.titulo}**`, {before: f.png ? 60 : 200, after: 160, sl: 276})); });
+    }
   }
   if (m.refs.length) { ch.push(H1(m.H.refs)); m.refTxt.forEach((r, i) => ch.push(P((ESTILOS_NUM.includes(m.estilo) ? (m.estilo === 'ieee' ? `[${i + 1}] ` : `${i + 1}. `) : '') + r, {ind: {left: 360, hanging: 360}, after: 60, sl: 276}))); }
   if (m.decl) { ch.push(H1(m.H.ia)); ch.push(P(m.decl)); }
-  return wordDeXml(ch.join(''), {creador: APP_NAME, titulo: m.titulo || APP_NAME, lineas: !!o.num, paginas: true});
+  return wordDeXml(ch.join(''), {creador: APP_NAME, titulo: m.titulo || APP_NAME, lineas: !!o.num, paginas: true, medios});
 }
 const optsWord = () => ({num: $('eNum').checked, doble: $('eDoble').checked});
 $('btnWord').onclick = async () => { if (!hayTexto()) return; try { guardaBlob(nombreBase() + '.docx', await wordManuscrito(manus(), optsWord())); } catch (e) { toast(e.message, 7000); } };
@@ -3145,7 +3160,7 @@ $('fileJson').onchange = async e => {
 };
 $('btnZip').onclick = async () => {
   if (!hayTexto()) return; try {
-    const m = manus(), F = {}; F['manuscrito.docx'] = await wordManuscrito(m, optsWord()); F['manuscrito.md'] = mdDe(m); F['manuscrito.tex'] = texDe(m); F['referencias.bib'] = bibDe(m.refs); F['referencias.ris'] = risDe(m.refs);
+    const m = manus(), F = {}; F['manuscrito.docx'] = await wordManuscrito(m, optsWord()); m.figs.forEach((f, k) => { if (f.png) F[`figura${k + 1}.png`] = b64ToBytes(f.png); }); F['manuscrito.md'] = mdDe(m); F['manuscrito.tex'] = texDe(m); F['referencias.bib'] = bibDe(m.refs); F['referencias.ris'] = risDe(m.refs);
     F['comprobaciones.csv'] = csvComprobaciones(); F['proyecto.manuscriptor.json'] = await proyectoJSON($('eJsonTab').checked); guardaBlob(nombreBase() + '.zip', await zipDe(F));
   } catch (e) { toast(e.message, 7000); }
 };

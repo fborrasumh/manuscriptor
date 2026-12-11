@@ -8,6 +8,7 @@ Asistente de redacción de artículos científicos IMRaD, en un único fichero H
 
 ## Novedades de la versión 3.1
 
+- **3.1.1 · Word y ZIP sin librerías externas.** El .docx y el .zip se escriben en el propio navegador (como en RefinIA y NarrativIA), así que la descarga ya no depende de cdnjs. Se conservan la numeración de líneas, el interlineado doble opcional, el número de página y la tabla de Resultados.
 - **Importación desde Doctoralia y NarrativIA** (paso 2, tarjeta «Viene de Doctoralia y NarrativIA»). La ejecución de Doctoralia (.json) añade su corpus a la lista de referencias, deja elegidas las que citaba la revisión y guarda la revisión como documento con sus citas convertidas a `[R#]`. El JSON de NarrativIA pone su texto en Resultados como texto propio y registra sus hallazgos, frases y tablas, de modo que el código sigue comprobando esas cifras en todo el artículo.
 
 ## Qué hace

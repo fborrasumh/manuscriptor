@@ -6,6 +6,10 @@ Asistente de redacción de artículos científicos IMRaD, en un único fichero H
 
 **Idiomas:** español (por defecto), inglés y portugués; selector en la barra superior o `?lang=en` / `?lang=pt` en la URL. El idioma del manuscrito es independiente del de la interfaz.
 
+## Novedades de la versión 3.2
+
+- **Redactar todas las secciones con IA** (paso 4): un botón redacta por orden Introducción, Métodos, Resultados, Discusión, Conclusiones y Resumen, y propone títulos. Solo toca las secciones en «Borrador con IA» vacías o sin editar; respeta el texto propio (por ejemplo, Resultados importados de NarrativIA), el modo guía y lo que ya hayas editado.
+
 ## Novedades de la versión 3.1
 
 - **3.1.3 · Tablas y figuras de NarrativIA en las exportaciones.** Las tablas (con su nota) y las figuras importadas del JSON de NarrativIA aparecen tras Resultados en Word, Markdown, LaTeX y la vista previa; el ZIP incluye las figuras en PNG.

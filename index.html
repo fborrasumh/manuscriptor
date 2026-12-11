@@ -585,7 +585,9 @@ table{border-collapse:collapse;width:100%;font-size:13.8px}th{background:var(--p
 <section class="screen" data-step="4">
   <header class="sh" style="--c:#E4572E"><div class="sh-ico"><svg class="i"><use href="#i-pencil"/></svg></div><div><p class="sh-step" data-i18n="x.paso4">Paso 4 de 6</p><h2 data-i18n="Redacción">Redacción</h2><p class="sh-lede" data-i18n="x.red.lede">Trabaja cada sección como prefieras. El código revisa citas y cifras mientras escribes. Te conviene dejar el resumen y el título para el final.</p></div></header>
   <div class="exban"></div>
-  <div class="card"><div class="seg" id="segSec" role="group" aria-label="Secciones" data-i18n-attr="aria-label:Secciones"></div></div>
+  <div class="card"><div class="seg" id="segSec" role="group" aria-label="Secciones" data-i18n-attr="aria-label:Secciones"></div>
+    <div class="actions" style="margin-top:12px"><button class="btn btn-ghost" id="btnTodo" type="button"><svg class="i"><use href="#i-pencil"/></svg><span data-i18n="Redactar todas las secciones con IA">Redactar todas las secciones con IA</span></button></div>
+    <p class="help" id="todoEstado" role="status" aria-live="polite"><span data-i18n="x.todo.ayuda">Redacta por orden las secciones en «Borrador con IA» que estén vacías o sin editar (Introducción → Métodos → Resultados → Discusión → Conclusiones → Resumen) y propone títulos. No toca las secciones con texto propio, en modo guía o que ya hayas editado.</span></p></div>
   <div class="card" id="cSec">
     <h3 class="fa-h3" id="secTitulo"></h3><p class="help" id="secAyuda" style="margin:0 0 12px"></p>
     <div class="field" id="fModo"><label data-i18n="Cómo quieres trabajar esta sección">Cómo quieres trabajar esta sección</label><div class="seg" id="segModo" role="group"></div><p class="help" id="modoAyuda"></p></div>
@@ -1205,6 +1207,15 @@ const csvDe = (cab, filas) => '\ufeff' + [cab, ...filas].map(f => f.map(csvq).jo
 /* Generado por tests/claves.py a partir de tests/traducciones.py: no lo edites a mano. */
 const I18N = {
  "en": {
+  "Redactar todas las secciones con IA": "Draft all sections with AI",
+  "x.todo.ayuda": "Drafts, in order, the «AI draft» sections that are empty or unedited (Introduction → Methods → Results → Discussion → Conclusions → Abstract) and suggests titles. Sections with your own text, in guide mode or already edited are left untouched.",
+  "No hay secciones que redactar: las que están en «Borrador con IA» ya tienen texto editado por ti.": "Nothing to draft: the «AI draft» sections already have text you edited.",
+  "Se redactarán con IA, por este orden: {0}. Las secciones con texto propio, en modo guía o editadas no se tocan. ¿Continuar?": "These will be drafted with AI, in this order: {0}. Sections with your own text, in guide mode or edited are left untouched. Continue?",
+  "Redactando {0} ({1} de {2})…": "Drafting {0} ({1} of {2})…",
+  "Se ha detenido en {0}. Las secciones anteriores ya están redactadas.": "Stopped at {0}. The previous sections are already drafted.",
+  "Proponiendo títulos ({0} de {1})…": "Suggesting titles ({0} of {1})…",
+  "Listo: {0} secciones redactadas{1}. Revisa cada una: el código marca las cifras y citas que no se sostienen.": "Done: {0} sections drafted{1}. Review each one: the code flags figures and citations that do not hold.",
+  "y títulos propuestos (elige uno en «Título y palabras clave»)": "and titles suggested (choose one in «Title and keywords»)",
   "Viene de Doctoralia y NarrativIA": "From Doctoralia and NarrativIA",
   "x.cad.sub": "Optional. A Doctoralia run (.json) adds its references to the list (those cited in the review already selected) and its review as a document. With the NarrativIA JSON, its text goes into Results as your own text and its figures are recorded to check the paper.",
   "Arrastra los JSON o haz clic para elegirlos": "Drag the JSON files or click to choose them",
@@ -1573,6 +1584,15 @@ const I18N = {
   "hero.lede": "Provide your notes, your data and the target journal. The AI helps you write section by section, the way you choose; the code checks that every reference exists and that every figure in the text comes from your data."
  },
  "pt": {
+  "Redactar todas las secciones con IA": "Redigir todas as secções com IA",
+  "x.todo.ayuda": "Redige por ordem as secções em «Rascunho com IA» que estejam vazias ou por editar (Introdução → Métodos → Resultados → Discussão → Conclusões → Resumo) e propõe títulos. Não mexe nas secções com texto próprio, em modo guia ou que já editaste.",
+  "No hay secciones que redactar: las que están en «Borrador con IA» ya tienen texto editado por ti.": "Não há secções para redigir: as que estão em «Rascunho com IA» já têm texto editado por ti.",
+  "Se redactarán con IA, por este orden: {0}. Las secciones con texto propio, en modo guía o editadas no se tocan. ¿Continuar?": "Vão ser redigidas com IA, por esta ordem: {0}. As secções com texto próprio, em modo guia ou editadas não são alteradas. Continuar?",
+  "Redactando {0} ({1} de {2})…": "A redigir {0} ({1} de {2})…",
+  "Se ha detenido en {0}. Las secciones anteriores ya están redactadas.": "Parou em {0}. As secções anteriores já estão redigidas.",
+  "Proponiendo títulos ({0} de {1})…": "A propor títulos ({0} de {1})…",
+  "Listo: {0} secciones redactadas{1}. Revisa cada una: el código marca las cifras y citas que no se sostienen.": "Pronto: {0} secções redigidas{1}. Revê cada uma: o código marca os números e citações que não se sustentam.",
+  "y títulos propuestos (elige uno en «Título y palabras clave»)": "e títulos propostos (escolhe um em «Título e palavras-chave»)",
   "Viene de Doctoralia y NarrativIA": "Vem do Doctoralia e do NarrativIA",
   "x.cad.sub": "Opcional. Com a execução do Doctoralia (.json) as suas referências entram na lista (as citadas na revisão já escolhidas) e a revisão entra como documento. Com o JSON do NarrativIA, o texto passa aos Resultados como texto próprio e os números ficam registados para verificar o artigo.",
   "Arrastra los JSON o haz clic para elegirlos": "Arrasta os JSON ou clica para os escolher",
@@ -3058,6 +3078,35 @@ async function generaSeccion(id, guia) {
   else { const tx = String(raw.texto || '').trim(); if (!tx) return void (est.textContent = t('La IA no devolvió texto. Inténtalo de nuevo.')); if ((sec.texto || '').trim()) sec.prev = sec.texto; sec.texto = tx; sec.ia = tx; }
   sec.faltan = sanLista(raw.faltan, 8, 300); await guardaYa(); pintaRed();
 }
+/* ── redactar todas las secciones seguidas: solo las de «Borrador con IA» vacías o sin editar, en orden ── */
+async function generaTodo() {
+  if (busy) return toast(t('Espera a que termine la operación en curso.'));
+  const ids = [...SEC_CUERPO, 'abs'].filter(id => { const s = S.sec[id], tx = (s.texto || '').trim(); return s.modo === 'borrador' && (!tx || tx === (s.ia || '').trim()); });
+  const tit = !(S.sec.tit.texto || '').trim();
+  if (!ids.length && !tit) return toast(t('No hay secciones que redactar: las que están en «Borrador con IA» ya tienen texto editado por ti.'), 7000);
+  if (!pideClave()) return;
+  const nombres = [...ids.map(i => t(SEC_NOM[i])), ...(tit ? [t(SEC_NOM.tit)] : [])];
+  if (!confirm(t('Se redactarán con IA, por este orden: {0}. Las secciones con texto propio, en modo guía o editadas no se tocan. ¿Continuar?', nombres.join(', ')))) return;
+  const est = $('todoEstado'), btn = $('btnTodo'); btn.disabled = true; let hechas = 0;
+  try {
+    for (const [k, id] of ids.entries()) {
+      est.innerHTML = '<span class="spin"></span> ' + esc(t('Redactando {0} ({1} de {2})…', t(SEC_NOM[id]), k + 1, nombres.length));
+      const raw = await llamaIA(kindDe(id), 'borrador', id, promptSeccion(id, S, false), id === 'abs' ? 1600 : 3600, null);
+      if (!raw) { est.textContent = t('Se ha detenido en {0}. Las secciones anteriores ya están redactadas.', t(SEC_NOM[id])); return; }
+      const tx = String(raw.texto || '').trim(), sec = S.sec[id];
+      if (tx) { if ((sec.texto || '').trim()) sec.prev = sec.texto; sec.texto = tx; sec.ia = tx; sec.faltan = sanLista(raw.faltan, 8, 300); hechas++; }
+      await guardaYa(); pintaRed();
+    }
+    if (tit) {
+      est.innerHTML = '<span class="spin"></span> ' + esc(t('Proponiendo títulos ({0} de {1})…', nombres.length, nombres.length));
+      const raw = await llamaIA('texto', 'tit', 'tit', PROMPT_TIT(S), 900, null);
+      if (raw) { const sec = S.sec.tit; sec.opciones = sanLista(raw.titulos, 3, 300); sec.kwOps = sanLista(raw.palabras_clave, 8, 80).join('; '); await guardaYa(); }
+    }
+    est.textContent = t('Listo: {0} secciones redactadas{1}. Revisa cada una: el código marca las cifras y citas que no se sostienen.', hechas, tit ? ' ' + t('y títulos propuestos (elige uno en «Título y palabras clave»)') : '');
+    pintaRed();
+  } finally { btn.disabled = false; }
+}
+$('btnTodo').onclick = () => generaTodo();
 async function revisaSeccion(id) {
   const sec = S.sec[id], raw = await llamaIA('texto', 'rev', id, PROMPT_REVISION_SEC(S, id), 1600, $('secEstado')); if (!raw) return;
   sec.crit = {obs: (Array.isArray(raw.observaciones) ? raw.observaciones : []).slice(0, 8).map(o => ({nivel: o.nivel === 'mayor' ? 'mayor' : 'menor', texto: sanStr(o.texto, 500), cita: sanStr(o.cita, 400)})).filter(o => o.texto)};

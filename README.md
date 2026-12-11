@@ -6,6 +6,10 @@ Asistente de redacción de artículos científicos IMRaD, en un único fichero H
 
 **Idiomas:** español (por defecto), inglés y portugués; selector en la barra superior o `?lang=en` / `?lang=pt` en la URL. El idioma del manuscrito es independiente del de la interfaz.
 
+## Novedades de la versión 3.1
+
+- **Importación desde Doctoralia y NarrativIA** (paso 2, tarjeta «Viene de Doctoralia y NarrativIA»). La ejecución de Doctoralia (.json) añade su corpus a la lista de referencias, deja elegidas las que citaba la revisión y guarda la revisión como documento con sus citas convertidas a `[R#]`. El JSON de NarrativIA pone su texto en Resultados como texto propio y registra sus hallazgos, frases y tablas, de modo que el código sigue comprobando esas cifras en todo el artículo.
+
 ## Qué hace
 
 - Recorrido en seis pasos: proyecto (pregunta, tipo de estudio, revista, estilo de citas), material (notas, documentos Word/PDF/PowerPoint/texto y tablas CSV/TSV/Excel), literatura, redacción, revisión y exportación.

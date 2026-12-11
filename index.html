@@ -542,6 +542,9 @@ table{border-collapse:collapse;width:100%;font-size:13.8px}th{background:var(--p
 <!-- 2 · MATERIAL -->
 <section class="screen" data-step="2">
   <header class="sh" style="--c:#0E8C7A"><div class="sh-ico"><svg class="i"><use href="#i-folder"/></svg></div><div><p class="sh-step" data-i18n="x.paso2">Paso 2 de 6</p><h2 data-i18n="Tu material">Tu material</h2><p class="sh-lede" data-i18n="x.mat.lede">La IA solo podrá usar lo que escribas o subas aquí. Cuanto más concreto seas, menos tendrá que marcar como pendiente.</p></div></header>
+  <div class="card" id="cadCard"><h3 data-i18n="Viene de Doctoralia y NarrativIA">Viene de Doctoralia y NarrativIA</h3>
+    <p class="sub" data-i18n="x.cad.sub">Opcional. Con la ejecución de Doctoralia (.json) se añaden sus referencias a la lista (las que citaba la revisión, ya elegidas) y su revisión como documento. Con el JSON de NarrativIA, su texto pasa a Resultados como texto propio y sus cifras quedan registradas para comprobar el artículo.</p>
+    <label class="drop" id="dropCad"><svg class="i"><use href="#i-upload"/></svg><b data-i18n="Arrastra los JSON o haz clic para elegirlos">Arrastra los JSON o haz clic para elegirlos</b><span data-i18n="x.cad.fmt">Doctoralia: «Ejecución (.json)» · NarrativIA: botón «JSON»</span><input type="file" id="fileCad" multiple accept=".json,application/json" class="hidden"></label></div>
   <div class="card"><h3 data-i18n="Tus notas del estudio">Tus notas del estudio</h3>
     <p class="sub" data-i18n="x.notas.sub">Cuenta con tus palabras qué hiciste y qué encontraste: métodos tal como los aplicaste, resultados, estadísticos que ya calculaste (p, IC…) y limitaciones.</p>
     <div class="field"><label for="mNotas" data-i18n="Notas">Notas</label><textarea id="mNotas" rows="9" placeholder="Objetivo, diseño, participantes, intervención, medidas, análisis, resultados principales, limitaciones…" data-i18n-attr="placeholder:x.notas.ph"></textarea></div><p class="help" id="mNotasInfo"></p></div>
@@ -1113,6 +1116,19 @@ const csvDe = (cab, filas) => '\ufeff' + [cab, ...filas].map(f => f.map(csvq).jo
 /* Generado por tests/claves.py a partir de tests/traducciones.py: no lo edites a mano. */
 const I18N = {
  "en": {
+  "Viene de Doctoralia y NarrativIA": "From Doctoralia and NarrativIA",
+  "x.cad.sub": "Optional. A Doctoralia run (.json) adds its references to the list (those cited in the review already selected) and its review as a document. With the NarrativIA JSON, its text goes into Results as your own text and its figures are recorded to check the paper.",
+  "Arrastra los JSON o haz clic para elegirlos": "Drag the JSON files or click to choose them",
+  "x.cad.fmt": "Doctoralia: «Run (.json)» · NarrativIA: «JSON» button",
+  "Doctoralia · estado del arte": "Doctoralia · state of the art",
+  "Doctoralia: {0} referencias nuevas en la lista, {1} marcadas para citar (las que citaba la revisión).": "Doctoralia: {0} new references in the list, {1} selected for citing (those cited in the review).",
+  "La revisión queda en tus documentos.": "The review is now in your documents.",
+  "El JSON de NarrativIA no trae frases de Resultados.": "The NarrativIA JSON has no Results sentences.",
+  "NarrativIA · hallazgos y Resultados": "NarrativIA · findings and Results",
+  "NarrativIA: Resultados en texto propio ({0} frases) y {1} hallazgos registrados.": "NarrativIA: Results as your own text ({0} sentences) and {1} findings recorded.",
+  "En NarrativIA: {0} de {1} cifras respaldadas.": "In NarrativIA: {0} of {1} figures supported.",
+  "«{0}» no es una ejecución de Doctoralia ni un JSON de NarrativIA.": "«{0}» is neither a Doctoralia run nor a NarrativIA JSON.",
+  "«{0}» no es un JSON válido.": "«{0}» is not valid JSON.",
   "s.empezar": "Start",
   "s.ejemplo": "See an example",
   "Empezar": "Start",
@@ -1468,6 +1484,19 @@ const I18N = {
   "hero.lede": "Provide your notes, your data and the target journal. The AI helps you write section by section, the way you choose; the code checks that every reference exists and that every figure in the text comes from your data."
  },
  "pt": {
+  "Viene de Doctoralia y NarrativIA": "Vem do Doctoralia e do NarrativIA",
+  "x.cad.sub": "Opcional. Com a execução do Doctoralia (.json) as suas referências entram na lista (as citadas na revisão já escolhidas) e a revisão entra como documento. Com o JSON do NarrativIA, o texto passa aos Resultados como texto próprio e os números ficam registados para verificar o artigo.",
+  "Arrastra los JSON o haz clic para elegirlos": "Arrasta os JSON ou clica para os escolher",
+  "x.cad.fmt": "Doctoralia: «Execução (.json)» · NarrativIA: botão «JSON»",
+  "Doctoralia · estado del arte": "Doctoralia · estado da arte",
+  "Doctoralia: {0} referencias nuevas en la lista, {1} marcadas para citar (las que citaba la revisión).": "Doctoralia: {0} referências novas na lista, {1} marcadas para citar (as citadas na revisão).",
+  "La revisión queda en tus documentos.": "A revisão fica nos teus documentos.",
+  "El JSON de NarrativIA no trae frases de Resultados.": "O JSON do NarrativIA não traz frases de Resultados.",
+  "NarrativIA · hallazgos y Resultados": "NarrativIA · resultados e secção de Resultados",
+  "NarrativIA: Resultados en texto propio ({0} frases) y {1} hallazgos registrados.": "NarrativIA: Resultados como texto próprio ({0} frases) e {1} resultados registados.",
+  "En NarrativIA: {0} de {1} cifras respaldadas.": "No NarrativIA: {0} de {1} números suportados.",
+  "«{0}» no es una ejecución de Doctoralia ni un JSON de NarrativIA.": "«{0}» não é uma execução do Doctoralia nem um JSON do NarrativIA.",
+  "«{0}» no es un JSON válido.": "«{0}» não é um JSON válido.",
   "s.empezar": "Começar",
   "s.ejemplo": "Ver um exemplo",
   "Empezar": "Começar",
@@ -2718,6 +2747,54 @@ arrastra('dropTab', 'fileTab', async files => {
     } catch (e) { toast(e.message, 7000); }
   }
   invalidaReg(); edita(); pintaMaterial();
+});
+/* ── importación de la cadena: ejecución de Doctoralia (.json) y JSON de NarrativIA (narrativia.resultados/1) ── */
+function autorDe(n) {
+  n = String(n || '').trim(); if (!n) return null;
+  if (n.includes(',')) { const [f, g] = n.split(',').map(x => x.trim()); return {f, g}; }
+  const p = n.split(/\s+/); if (p.length > 1 && /^[A-ZÁÉÍÓÚÑ]{1,3}$/.test(p.at(-1))) return {f: p.slice(0, -1).join(' '), g: p.at(-1)};   // «Smith JA» (PubMed)
+  return autorOA(n);
+}
+function importaDoctoralia(j) {
+  const citadas = new Set((j.references || []).map(r => doiLimpio(r.doi).toLowerCase() || norm(r.title).slice(0, 90)));
+  const nuevas = j.corpus.filter(p => p.title).map(p => ({titulo: limpia(sinTags(p.title)), autores: (Array.isArray(p.authors) ? p.authors : String(p.authors || '').split(/;\s*|,\s+(?=[A-ZÁÉÍÓÚÑ][a-záéíóúñ])/)).map(autorDe).filter(a => a && a.f),
+    anio: parseInt(p.year) || '', revista: p.journal || '', doi: doiLimpio(p.doi), fuente: 'doctoralia'}));
+  const altas = fusiona(S, nuevas); let elegidas = 0;
+  S.lit.refs.forEach(r => { if (citadas.has(claveRef(r)) && !r.sel) { r.sel = true; elegidas++; } });
+  /* la revisión, como documento de material: sus [n] pasan a ser los [R#] de la lista */
+  const porN = {}; (j.references || []).forEach(x => { const r = S.lit.refs.find(y => claveRef(y) === (doiLimpio(x.doi).toLowerCase() || norm(x.title).slice(0, 90))); if (r) porN[x.n] = r.id; });
+  const aR = tx => String(tx).replace(/\[(\d+(?:\s*[-–,]\s*\d+)*)\]/g, (m, g) => { const ns = []; g.split(',').forEach(q => { const [a, b] = q.split(/[-–]/).map(x => +x.trim()); if (b >= a && b - a < 40) for (let k = a; k <= b; k++) ns.push(k); else ns.push(a); }); const ids = ns.map(n => porN[n]); return ids.every(Boolean) ? ids.map(id => `[${id}]`).join('') : m; });
+  const secs = j.sections && typeof j.sections === 'object' ? Object.entries(j.sections) : [];
+  if (secs.length) { const texto = secs.map(([k, v]) => `${k}\n\n${aR(v)}`).join('\n\n'); S.mat.ficheros = S.mat.ficheros.filter(f => f.origen !== 'doctoralia'); S.mat.ficheros.push({id: uid('F'), nombre: t('Doctoralia · estado del arte') + (j.topic ? ' · ' + j.topic : ''), texto, aviso: '', origen: 'doctoralia'}); }
+  return t('Doctoralia: {0} referencias nuevas en la lista, {1} marcadas para citar (las que citaba la revisión).', altas, elegidas) + (secs.length ? ' ' + t('La revisión queda en tus documentos.') : '');
+}
+function importaNarrativia(j) {
+  const res = (j.frases || []).filter(f => f.seccion === 'resultados'); if (!res.length) throw new Error(t('El JSON de NarrativIA no trae frases de Resultados.'));
+  const bloques = []; res.forEach(f => { const e = f.encabezado || ''; if (!bloques.length || bloques.at(-1).e !== e) bloques.push({e, fr: []}); bloques.at(-1).fr.push(f.texto); });
+  const texto = bloques.map(b => (b.e ? b.e + '\n\n' : '') + b.fr.join(' ')).join('\n\n');
+  const sec = S.sec.res;
+  if ((sec.texto || '').trim() && sec.texto.trim() !== texto && !confirm(t('Esto sustituirá el texto actual de: {0}. ¿Continuar?', t(SEC_NOM.res)))) return '';
+  if ((sec.texto || '').trim()) sec.prev = sec.texto;
+  sec.texto = texto; sec.modo = 'propio'; sec.ia = '';
+  /* hallazgos, frases y tablas como documento de material: sus cifras entran en el registro que comprueba el texto */
+  const H = (j.hallazgos || []).filter(h => h.soporte !== 'no').map(h => `${h.id}. ${h.descripcion}${h.estadistico ? ' · ' + h.estadistico + (h.valor ? ' = ' + h.valor : '') : ''}${(h.valores || []).length ? ' · ' + h.valores.join('; ') : ''}`);
+  const T = (j.tablas || []).map(y => `Tabla ${y.numero}. ${y.titulo || ''}\n` + (y.filas || []).map(r => r.join('\t')).join('\n'));
+  S.mat.ficheros = S.mat.ficheros.filter(f => f.origen !== 'narrativia');
+  S.mat.ficheros.push({id: uid('F'), nombre: t('NarrativIA · hallazgos y Resultados') + (j.cuaderno ? ' · ' + j.cuaderno : ''), texto: [j.texto_md || '', H.join('\n'), T.join('\n\n')].filter(Boolean).join('\n\n'), aviso: '', origen: 'narrativia'});
+  const A = j.auditoria || {};
+  return t('NarrativIA: Resultados en texto propio ({0} frases) y {1} hallazgos registrados.', res.length, H.length) + (A.cifras != null ? ' ' + t('En NarrativIA: {0} de {1} cifras respaldadas.', A.respaldadas, A.cifras) : '');
+}
+arrastra('dropCad', 'fileCad', async files => {
+  const msgs = [];
+  for (const f of files) {
+    try {
+      const j = JSON.parse(await f.text());
+      if (j && j.app === 'Doctoralia' && Array.isArray(j.corpus)) msgs.push(importaDoctoralia(j));
+      else if (j && /^narrativia\.resultados\/\d/.test(j.formato || '')) msgs.push(importaNarrativia(j));
+      else throw new Error(t('«{0}» no es una ejecución de Doctoralia ni un JSON de NarrativIA.', f.name));
+    } catch (e) { toast(e instanceof SyntaxError ? t('«{0}» no es un JSON válido.', f.name) : e.message, 7000); }
+  }
+  invalidaReg(); edita(); pintaMaterial(); if (msgs.filter(Boolean).length) toast(msgs.filter(Boolean).join(' '), 9000);
 });
 $('listaFic').addEventListener('click', e => {
   const d = e.target.closest('[data-div]'), x = e.target.closest('[data-delf]');

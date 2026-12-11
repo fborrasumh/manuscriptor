@@ -2506,7 +2506,8 @@ function bloqueMaterial(S, o = {}) {
   const M = S.mat, P = S.proj, L = [];
   L.push(`PROYECTO\nTítulo de trabajo: ${P.titulo || '(sin título)'}\nPregunta u objetivo: ${P.pregunta || '(sin definir)'}\nTipo de estudio: ${TIPOS[P.tipo]?.n || P.tipo}\nRevista de destino: ${REVISTAS[P.revista]?.n || P.revista}${P.extra ? '\nInstrucciones especiales del autor: ' + P.extra : ''}`);
   L.push('NOTAS DEL AUTOR\n' + ((M.notas || '').slice(0, 14000) || '(sin notas)'));
-  let tot = 0; (M.ficheros || []).forEach(f => { if (tot > 24000 || !f.texto) return; const x = f.texto.slice(0, 8000); tot += x.length; L.push(`DOCUMENTO «${f.nombre}»\n${x}`); });
+  /* el estado del arte importado de Doctoralia llega entero (hasta 40 000 caracteres) a la Introducción y la Discusión: recortado, la IA solo veía su principio y citaba muy poco */
+  let tot = 0; (M.ficheros || []).forEach(f => { if (!f.texto) return; const entero = f.origen === 'doctoralia' && ['intro', 'disc'].includes(o.sec); if (!entero && tot > 24000) return; const x = f.texto.slice(0, entero ? 40000 : 8000); if (!entero) tot += x.length; L.push(`DOCUMENTO «${f.nombre}»\n${x}`); });
   (M.tablas || []).forEach(tb => L.push(textoResumenTabla(tb)));
   if (o.refs !== false) L.push('REFERENCIAS DISPONIBLES (solo puedes citar estas)\n' + listaRefs(S.lit.refs));
   return L.join('\n\n');
@@ -2518,7 +2519,8 @@ function promptSeccion(id, S, guia = false) {
   const ext = obj ? `Extensión objetivo: unas ${obj} palabras${id === 'abs' ? ' (máximo estricto)' : ' (no la superes)'}.` : '';
   const forma = guia ? 'Devuelve SOLO este JSON: {"esquema":[{"punto":"…","pregunta":"…"}],"faltan":["…"]}' : 'Devuelve SOLO este JSON: {"texto":"…","faltan":["…"]}';
   const tablaNota = id === 'res' && S.sec.res.tabla ? `\nExiste una «Tabla 1» generada por el código con las características por grupo; puedes remitir a ella como [Tabla 1].` : '';
-  return `${REGLAS}\n\n${bloqueMaterial(S, {refs: !['abs'].includes(id)})}${previo ? '\n\n' + previo : ''}\n\nTAREA\n${tarea}${tablaNota}\n${ext}\n${INSTR_ARTICULO(S)}\n${forma}`;
+  const citaNota = ['intro', 'disc'].includes(id) && !guia && S.lit.refs.some(r => r.sel) ? '\nApoya cada afirmación sobre la literatura en las referencias elegidas que la respalden, y usa todas las que sean pertinentes para esta sección, no solo unas pocas. Si un documento del material es un estado del arte con citas [R#], conserva esas citas al resumirlo.' : '';
+  return `${REGLAS}\n\n${bloqueMaterial(S, {refs: !['abs'].includes(id), sec: id})}${previo ? '\n\n' + previo : ''}\n\nTAREA\n${tarea}${tablaNota}${citaNota}\n${ext}\n${INSTR_ARTICULO(S)}\n${forma}`;
 }
 const PROMPT_TIT = S => `${REGLAS}\n\n${bloqueMaterial(S, {refs: false})}\n\n${SEC_CUERPO.map(i => (S.sec[i].texto || '').trim() && `TEXTO · ${t(SEC_NOM[i])}\n${S.sec[i].texto.slice(0, 3000)}`).filter(Boolean).join('\n\n')}\n\nTAREA\nPropón 3 títulos distintos (informativos, sin exageraciones ni cifras que no estén en los materiales) y de 5 a 6 palabras clave.\n${INSTR_ARTICULO(S)}\nDevuelve SOLO este JSON: {"titulos":["…"],"palabras_clave":["…"]}`;
 const PROMPT_CONSULTAS = S => `${bloqueMaterial(S, {refs: false}).slice(0, 12000)}\n\nTAREA\nPropón de 4 a 6 consultas de búsqueda bibliográfica en INGLÉS (PubMed, OpenAlex, Crossref) para encontrar la literatura que respalde la introducción y la discusión de este estudio: conceptos clave combinados con espacios, sin operadores complejos, de menos de 12 palabras cada una.\nDevuelve SOLO este JSON: {"consultas":["…"]}`;
